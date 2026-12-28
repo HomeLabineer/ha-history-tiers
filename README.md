@@ -40,10 +40,10 @@ Click a picture to see it larger.
 
 ## Install
 
-You need Home Assistant 2026.12 or newer, and [HACS](https://hacs.xyz).
+You need Home Assistant 2026.12 or newer. It has the [Marketplace](https://www.home-assistant.io/integrations/marketplace/) built in, which used to be HACS.
 
-1. In HACS, open the three-dot menu, choose **Custom repositories**, and add `https://github.com/HomeLabineer/ha-history-tiers` with the type **Integration**.
-2. Search for **History Tiers** in HACS and download it.
+1. Go to **Settings > Marketplace**, select **Add from link**, paste `https://github.com/HomeLabineer/ha-history-tiers` and select **Add**. It may ask you to connect GitHub first.
+2. Open **History Tiers** in the list and select **Install**. If a setup page opens right away, close it: that's step 5.
 3. Add this to `configuration.yaml`. If you already have `recorder:`, add only the second line under it, or change the number there:
 
    ```yaml
