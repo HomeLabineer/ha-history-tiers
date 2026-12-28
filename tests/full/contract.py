@@ -86,6 +86,8 @@ async def main():
     async def unload():
         if h.config_entries.async_get_entry("e1").state is ConfigEntryState.LOADED:
             await h.config_entries.async_unload("e1")
+        async with h.data.setdefault(getattr(mod, "WRITING", f"{D}_writing"), asyncio.Lock()):  # a save still under way lands before a check changes the file
+            pass
 
     async def setup():
         await h.config_entries.async_setup("e1"); await h.async_block_till_done(); await drain(h); await asyncio.sleep(.05); await h.async_block_till_done(); await drain(h)
