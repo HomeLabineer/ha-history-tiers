@@ -59,10 +59,14 @@ def size(url, dialect):
 
 
 def compare(state):
-    total, free = expected()
     disk = shutil.disk_usage("/tmp")
     for url, measured in (("mysql://root@db/ht", False), ("mysql://root@localhost/ht", True), ("mysql://root@127.0.0.1/ht", True), ("mysql://root@core-mariadb/ht", True)):
-        got = size(url, "mysql")
+        for _ in range(120):  # MariaDB gives back the room of deleted rows in the background: only figures that stood still can be compared
+            total, free = expected()
+            got = size(url, "mysql")
+            if got is None or expected() == (total, free):
+                break
+            time.sleep(.5)
         if got is None:
             continue
         what = f"MariaDB {state}, host {url.split('@')[1].split('/')[0]}"
@@ -84,6 +88,10 @@ with eng.begin() as c:
     c.execute(text("DELETE FROM events WHERE id > 1000"))
 with eng.connect() as c:
     c.execute(text("ANALYZE TABLE states, events"))
+for _ in range(120):  # the same background work has to have begun
+    if expected()[1] > 0:
+        break
+    time.sleep(.5)
 ck(expected()[1] > 0, "deleting 19000 rows left no free room, so free space isn't tested above 0")
 compare("after deleting")
 
