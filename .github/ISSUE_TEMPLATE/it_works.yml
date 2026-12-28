@@ -1,0 +1,29 @@
+name: It works here
+description: Tell us how it runs in your home, so we know what's been tried
+title: "Works with: "
+labels: [works]
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: History Tiers and Home Assistant versions
+      placeholder: 0.1.4 on 2026.12.3
+    validations:
+      required: true
+  - type: input
+    id: database
+    attributes:
+      label: Database, and its size
+      placeholder: MariaDB add-on, 8 GB
+    validations:
+      required: true
+  - type: input
+    id: rows
+    attributes:
+      label: How long did a count and the first trim take, and how many rows went?
+      placeholder: Count 1 minute, trim 1 hour, 3.5 million rows
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything that was unclear, or that you like?
+      description: If something is broken, please open a separate report for it.

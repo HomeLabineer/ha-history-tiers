@@ -1,0 +1,39 @@
+# Every check on the newest Home Assistant, twice a week: the current release, and the beta of the next one.
+# A version that passes is added to tested/<release line>.json by hand. Only then does trimming run on it.
+name: New Home Assistant versions
+
+on:
+  schedule:
+    - cron: "41 6 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Home Assistant ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [stable, beta]
+    env:
+      HA_IMAGE: ghcr.io/home-assistant/home-assistant:${{ matrix.version }}
+      NEW_VERSION: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Which version is this?
+        run: |
+          docker pull -q "$HA_IMAGE"
+          v=$(docker run --rm --entrypoint python3 "$HA_IMAGE" -c "from homeassistant.const import __version__ as v; print(v)")
+          echo "Home Assistant $v" >> "$GITHUB_STEP_SUMMARY"
+          echo "HA_VERSION=$v" >> "$GITHUB_ENV"
+      - run: sh tests/all.sh 3
+      - name: Is the released version on the list, and is the list still good?
+        if: matrix.version == 'stable' && !cancelled()
+        run: python3 tests/check_list.py "$HA_VERSION"

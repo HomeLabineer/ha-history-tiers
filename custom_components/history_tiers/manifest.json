@@ -1,0 +1,15 @@
+{
+  "domain": "history_tiers",
+  "name": "History Tiers",
+  "after_dependencies": ["history", "logbook"],
+  "codeowners": ["@HomeLabineer"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http", "panel_custom", "recorder", "websocket_api"],
+  "documentation": "https://github.com/HomeLabineer/ha-history-tiers",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/HomeLabineer/ha-history-tiers/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.4"
+}

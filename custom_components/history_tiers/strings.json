@@ -1,0 +1,85 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "History Tiers",
+        "description": "Adds a History tiers page to the sidebar, where you choose how long everything is kept. It starts with keeping everything, and nothing is trimmed until you turn it on there.\n\n**One setting is needed:** put `purge_keep_days: 36500` (100 years) under `recorder:` in configuration.yaml and restart, before or after adding History Tiers. Until then trimming is locked, because the recorder would still delete history by itself."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "History Tiers is already set up."
+    }
+  },
+  "issues": {
+    "limit_too_short": {
+      "title": "The recorder limit has to be 100 years",
+      "description": "The recorder is set to keep {now} days instead of {needed}. Trimming waits, and the recorder's own nightly cleanup is paused so nothing is lost.\n\nSet `purge_keep_days: {needed}` under `recorder:` in configuration.yaml and restart. Don't disable or remove History Tiers before that{risk}."
+    },
+    "held": {
+      "title": "Some history would now be kept shorter",
+      "description": "{count} things would now be kept shorter than was promised before: {names}. They were moved, renamed, removed or changed, are only offline for now, or were given a shorter time with trimming turned off. Nothing is lost: their history is kept as before until you decide. Open History tiers to accept the shorter time or to give them a time yourself."
+    },
+    "space_soon": {
+      "title": "The disk warning you set is close",
+      "description": "{text}"
+    },
+    "space_full": {
+      "title": "The disk warning you set is reached",
+      "description": "{text}"
+    },
+    "space_disk": {
+      "title": "The disk is almost full",
+      "description": "{text}"
+    },
+    "settings_broken": {
+      "title": "History Tiers can't read its settings",
+      "description": "{error}\n\nNothing is trimmed, and the recorder's own cleanup is paused if it would delete long history. Don't disable or remove History Tiers now. Open History tiers, set your choices again and save."
+    },
+    "limit_first": {
+      "title": "One step before History Tiers can trim",
+      "description": "History Tiers trims only when the recorder's own limit is 100 years, so the recorder never deletes history by itself, also when History Tiers isn't loaded. It is {now} days now. Set `purge_keep_days: {needed}` under `recorder:` in configuration.yaml and restart. Until then trimming is locked."
+    },
+    "clock_jumped": {
+      "title": "The computer's clock jumped",
+      "description": "The clock moved by more than two days, or Home Assistant was off that long. With a wrong clock, history looks older than it is, so nothing is deleted until {until} (UTC), by History Tiers or by the recorder. Check the date and time of this computer before then."
+    },
+    "purge_callers": {
+      "title": "Something else tells the recorder to delete",
+      "description": "These automations or scripts call `recorder.purge` or `recorder.purge_entities`: {names}. They delete history that History Tiers promised to keep. Remove that action. Don't just leave out `keep_days`: for `recorder.purge_entities` that means everything is deleted."
+    },
+    "purged_by_other": {
+      "title": "History was deleted outside History Tiers",
+      "description": "At {when} something called `recorder.{service}` with {days} days. That goes past everything you chose in History Tiers. If it wasn't you, look for an automation or script that does this. What is gone can only come back from a backup."
+    },
+    "space_unknown": {
+      "title": "The disk warning can't be checked",
+      "description": "The database runs on another machine, so History Tiers can't see its disk and can't warn when it fills up. Keep an eye on that machine's disk there."
+    },
+    "not_saved": {
+      "title": "History Tiers can't save its settings",
+      "description": "The settings file couldn't be written, for example because the disk is full. The settings are in use now, but a restart loses them: nothing is trimmed then until you save again. History Tiers tries again every hour."
+    },
+    "untested_version": {
+      "title": "History Tiers waits for a check of this Home Assistant",
+      "description": "{why} Don't disable or remove History Tiers meanwhile."
+    },
+    "unrecorded": {
+      "title": "History Tiers can't notice a restored backup",
+      "description": "The settings revision doesn't reach the database: neither {entity} nor the event `history_tiers_revision`. With that number History Tiers notices when older settings come back from a backup, so nothing is trimmed without it. Check that recording isn't paused (`recorder.disable`) and that `exclude` under `recorder:` doesn't leave both out; otherwise the log of Home Assistant says why. Until this notice is gone, don't restore a backup of Home Assistant: an older one would look current."
+    },
+    "space_unmeasured": {
+      "title": "The history database can't be measured",
+      "description": "History tiers couldn't read the size of the history database, so a warning about its size can't be checked now. Warnings about the disk still work when the disk can be seen. The log of Home Assistant says why. This goes away once the database answers again."
+    },
+    "repack_no_room": {
+      "title": "Home Assistant's monthly repack has no room",
+      "description": "On the second Sunday of each month the recorder repacks its database, which writes a second copy of it. The disk has {free} GB free; that needs about {need} GB. Free space on the disk, or turn the monthly repack off with `auto_repack: false` under `recorder:` in configuration.yaml."
+    }
+  },
+  "services": {
+    "run_now": {
+      "name": "Trim now",
+      "description": "Trims history with the saved settings."
+    }
+  }
+}

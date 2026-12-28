@@ -1,0 +1,49 @@
+name: Something is wrong
+description: History that went or stayed when it shouldn't have, a notice that makes no sense, or an error
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please leave out passwords, places, and names of people, in screenshots and log lines too.
+
+        **Is history missing that should still be there?** Turn trimming off on the History tiers page first, and keep your latest backups.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it too?
+      description: The steps, or when it happened and what the History tiers page shows.
+  - type: input
+    id: version
+    attributes:
+      label: History Tiers version
+      placeholder: 0.1.4
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+      placeholder: 2026.12.3
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options: [SQLite (the default), MariaDB add-on, MariaDB or MySQL elsewhere, PostgreSQL, Not sure]
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics file (optional)
+      description: |
+        Settings > Devices & services > History Tiers > the three-dot menu > *Download diagnostics*, then drag the file in here.
+        It has no names of your entities, devices or rooms, and no locations. Home Assistant adds your time zone and list of custom integrations. Read it before you post it.

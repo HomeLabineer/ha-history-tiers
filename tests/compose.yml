@@ -1,0 +1,32 @@
+# Test instances for History Tiers. Reachable from this computer only. Made-up data only.
+name: history-tiers-dev
+x-ha: &ha
+  image: ghcr.io/home-assistant/home-assistant:2026.12.2
+  environment: {TZ: Etc/UTC}
+  restart: "no"
+services:
+  ha-sqlite:
+    <<: *ha
+    container_name: ht-ha-sqlite
+    ports: ["127.0.0.1:18123:8123"]
+    volumes:
+      - ./run/sqlite:/config
+      - ${HT_SRC:-../custom_components/history_tiers}:/config/custom_components/history_tiers:ro
+      - ./fake_house:/config/custom_components/fake_house:ro
+  ha-maria:
+    <<: *ha
+    container_name: ht-ha-maria
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["127.0.0.1:18124:8123"]
+    volumes:
+      - ./run/maria:/config
+      - ${HT_SRC:-../custom_components/history_tiers}:/config/custom_components/history_tiers:ro
+      - ./fake_house:/config/custom_components/fake_house:ro
+  db:
+    image: docker.io/library/mariadb:11.8
+    container_name: ht-db
+    environment: {MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1", MARIADB_DATABASE: homeassistant}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes: ["${HT_DBDATA:-dbdata}:/var/lib/mysql"]  # HT_DBDATA=<folder>: the database on its own disk
+    healthcheck: {test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"], interval: 3s, retries: 40}
+volumes: {dbdata: {}}
