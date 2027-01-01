@@ -17,7 +17,7 @@ import hashlib
 
 from homeassistant.const import __version__ as HA_VERSION, EVENT_CALL_SERVICE, EVENT_HOMEASSISTANT_STOP, EVENT_STATE_CHANGED
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -333,7 +333,7 @@ class Manager:
             self._saved = promises, history
             if self.marker != self._marked[0]:
                 self._marked = (self.marker, self.hass.loop.time())
-            await self.store.async_save({
+            await self._write(self.store, {
                 "policy": self.ui_policy or self.kept, "rev": self.rev, "armed": self.armed,
                 **({} if self.broken and not self.ledger.promises else {"ledger": promises, "history": history, "names": names, "check": _digest(promises, history, names)}),
                 "ids": self.ids, "last_run": self.last_run,
@@ -350,6 +350,14 @@ class Manager:
         # Also when the write failed: the database then knows more than the file, so the next start notices and keeps everything
         async_dispatcher_send(self.hass, DOMAIN)  # the revision goes to the database as well
         self._mark()
+
+    async def _write(self, store: Store[dict[str, Any]], data: dict[str, Any]) -> None:
+        """Home Assistant 2027.1 raises when a file can't be written, earlier versions only log it. What comes after a save has to happen
+        either way: the notice, and the mark in the database that tells the next start."""
+        try:
+            await store.async_save(data)
+        except HomeAssistantError as err:
+            _LOGGER.error("%s couldn't be written: %s", store.path, err)
 
     @callback
     def _mark(self, again: bool = False) -> None:
@@ -684,7 +692,7 @@ class Manager:
                 self.ledger.forget({*self.usage, *self.hass.states.async_entity_ids(), *er.async_get(self.hass).entities})
             if not self.stopped:
                 async with self._writing:
-                    await self.usage_store.async_save({"usage": self.usage, "at": self.usage_at, "shared": self.shared})
+                    await self._write(self.usage_store, {"usage": self.usage, "at": self.usage_at, "shared": self.shared})
         await self.async_check_limit()  # rows may have turned up that were promised more than the limit
 
     @callback

@@ -4,7 +4,7 @@
 <p align="center">
 <a href="https://github.com/HomeLabineer/ha-history-tiers/releases/latest"><img src="docs/images/badges/version.svg" alt="Latest version"></a>
 <a href="LICENSE"><img src="docs/images/badges/license.svg" alt="License: MIT"></a>
-<a href="docs/how-it-works.md#checked-home-assistant-versions"><img src="docs/images/badges/home-assistant.svg" alt="Checked on Home Assistant 2026.12"></a>
+<a href="docs/how-it-works.md#checked-home-assistant-versions"><img src="docs/images/badges/home-assistant.svg" alt="Checked on Home Assistant 2026.12 and 2027.1"></a>
 <a href="https://github.com/HomeLabineer/ha-history-tiers/actions/workflows/checks.yml"><img src="https://github.com/HomeLabineer/ha-history-tiers/actions/workflows/checks.yml/badge.svg?branch=main" alt="Checks"></a>
 <a href="https://ko-fi.com/homelabineer"><img src="docs/images/badges/ko-fi.svg" alt="Leave a tip on Ko-fi"></a>
 </p>

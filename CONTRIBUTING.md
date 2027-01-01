@@ -62,4 +62,5 @@ Open an issue first, so we can agree on it before you put work into it. By sendi
 2. For a new middle number, also change `RELEASE_LINE` in `const.py` and add `tested/<line>.json`.
 3. Merge, tag the commit `v<version>`, push the tag, and create the GitHub release.
 
-A new Home Assistant version needs no release: once every check passes on it, add it to the lists in `tested/`.
+A new Home Assistant version needs no release: once every check passes on it, add it to the newest list in `tested/`.
+If the code had to change for it, make a new release line instead: the older list must not vouch for code that doesn't work there.
