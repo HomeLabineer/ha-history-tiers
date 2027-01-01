@@ -126,14 +126,15 @@ async def s_write_fails(C):
     x = await C.fresh(); await C.save(C.pol(rest=90)); await later(C.h, x)
     real = Store._async_write_data
     async def bad(self, data):
-        if self.key == C.D:
+        if self.key in (C.D, f"{C.D}.usage"):
             raise WriteError("No space left on device")
         return await real(self, data)
     Store._async_write_data = bad
     try:
         await C.save(C.pol(rest=400)); await drain(C.h)
         C.ck(C.issue("not_saved") and any("couldn't be written" in n for n in x.overview()["notes"]), "a save that never reached the disk isn't mentioned")
-        C.ck(x.policy["default_days"] == 400, "the settings aren't in use"); await C.unload()
+        C.ck(x.policy["default_days"] == 400, "the settings aren't in use")
+        counted, x.usage_at = x.usage_at, None; await x.async_refresh(); C.ck(counted and x.usage_at, "counting stopped because the counts couldn't be written"); await C.unload()
     finally:
         Store._async_write_data = real
     x = await C.setup(); C.ck(x.broken and "older" in x.broken["error"], f"restarted on the settings from before the failed write: {x.broken}")
@@ -151,7 +152,9 @@ async def s_other_version(C):
     """5: on a Home Assistant version that wasn't checked nothing is deleted; with private code gone the recorder still stays paused."""
     x = await C.fresh(); await C.save(C.pol(rest=90)); await later(C.h, x)
     real = C.mod.HA_VERSION if hasattr(C.mod, "HA_VERSION") else None
-    for version, fine in (("2026.12.9", True), ("2026.12.0b3", True), ("2027.1.0", False), ("2026.1.2", False), ("2026.120.1", False)):
+    y, m = map(int, C.mod.TESTED[-1].split("."))  # 2026.12 isn't 2026.1 or 2026.120, and 2027.1 isn't 2027.12 or 2027.10
+    near = f"{y}.{m // 10}.2" if m > 9 else f"{y}.{m}2.2"
+    for version, fine in ((f"{y}.{m}.9", True), (f"{y}.{m}.0b3", True), (f"{y + m // 12}.{m % 12 + 1}.0", False), (near, False), (f"{y}.{m}0.1", False)):
         C.mod.HA_VERSION = version; x = await C.reload(); await later(C.h, x)
         C.ck(C.issue("untested_version") != fine and (x.waits() is None) == fine, f"{version}: notice {C.issue('untested_version')}, waits {x.waits()}")
         x._queue(dt_util.utcnow()); C.ck(bool(x._permit.open) == fine, f"{version}: {x._permit.open} deletions queued"); await drain(C.h)
