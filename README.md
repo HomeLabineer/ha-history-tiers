@@ -33,7 +33,7 @@ Click a picture to see it larger.
 <table>
 <tr>
 <td align="center" width="33%"><a href="docs/images/preview.webp"><img src="docs/images/preview.webp" alt="The question before saving, with the number of rows that would be deleted per category"></a><br>What would go, before you save</td>
-<td align="center" width="33%"><a href="docs/images/category.webp"><img src="docs/images/category.webp" alt="An opened category with its entities, and how big the database will be in five years"></a><br>What's in a category</td>
+<td align="center" width="33%"><a href="docs/images/category.webp"><img src="docs/images/category.webp" alt="An opened category with its entities and how long each category is kept"></a><br>What's in a category</td>
 <td align="center" width="33%"><a href="docs/images/advanced.webp"><img src="docs/images/advanced.webp" alt="The Advanced view with groups on the left and rooms on the right"></a><br>Rooms, devices and groups in Advanced</td>
 </tr>
 </table>

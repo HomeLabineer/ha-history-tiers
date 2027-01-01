@@ -753,21 +753,23 @@ class Manager:
 
     def growth(self, policy: dict[str, Any], ledger: Ledger | None = None, ents: dict[str, Entity] | None = None) -> float:
         """Bytes a day the data really grows."""
-        now, total = dt_util.utcnow().timestamp(), 0.0
+        return sum(rate for rate, left in self._growing(policy, ledger, ents) if left > 0)
+
+    def _growing(self, policy: dict[str, Any], ledger: Ledger | None = None, ents: dict[str, Entity] | None = None) -> list[tuple[float, float]]:
+        """What is added: bytes a day, and for how many days more. At its keep time something loses as much as it gains."""
+        now, out = dt_util.utcnow().timestamp(), []
         at = self._counted()
         goes = policy["enabled"] and not (policy is self.policy and (self.waits() or self.clock_wait))  # nothing is lost while trimming waits
         gates = self._gates(policy, self.ledger if ledger is None else ledger, ents) if goes else {}
         if not goes and self._recorder_cleans and GUARD not in self.hass.data and self.own_limit < FOREVER_DAYS:
             gates = dict.fromkeys([*self.usage, EVENTS, STATS], self.own_limit)  # the recorder's own nightly cleanup goes on: steady too
         for entity_id, use in self.usage.items():
-            if (days := gates.get(entity_id)) is None or now - (use["oldest"] or now) < (days - 1) * 86400:
-                total += self._per_row(entity_id) * self._daily(use["week"], use["oldest"], at)
+            out.append((self._per_row(entity_id) * self._daily(use["week"], use["oldest"], at), gates.get(entity_id, math.inf) - 1 - (now - (use["oldest"] or now)) / 86400))
         # Events and averages grow too, also while every entity already loses as much as it gains; hourly averages are never deleted
         for what, name in (("events", EVENTS), ("stats", STATS), ("hourly", None)):
             _rows, oldest, week = self.shared.get(what) or (0, None, 0)
-            if (days := gates.get(name)) is None or now - (oldest or now) < (days - 1) * 86400:
-                total += self._shared_row() * self._daily(week, oldest, at)
-        return total
+            out.append((self._shared_row() * self._daily(week, oldest, at), gates.get(name, math.inf) - 1 - (now - (oldest or now)) / 86400))
+        return out
 
     def _shared_row(self) -> float:
         """Events and 5-minute averages leave room too. Not measured per row, so half of an average state row: a cut for space may come
@@ -838,7 +840,7 @@ class Manager:
             self._counting_first = True
             self.hass.async_create_background_task(self._first_count(), "history_tiers first count")
         # The settings of now, for the level and for the message alike: one saved while this measured is the one that counts
-        self.space_status = space.status(size, self.policy["space"], self.growth(self.policy))
+        self.space_status = space.status(size, self.policy["space"], self._growing(self.policy))
         self._issue("space_unknown", self.space_status["level"] == "unknown", warning=True)  # also before trimming was on: the warning is for everybody
         self._issue("space_unmeasured", not size.measured, warning=True)
         # The recorder's monthly repack writes a second copy too; it runs with its nightly cleanup
@@ -887,7 +889,7 @@ class Manager:
                  "the database for new history; the file itself only gets smaller with a repack (Developer tools, action recorder.purge with "
                  "keep days 36500 and repack on), which needs free space for a second copy of the database.")
         if kind == "space_soon":
-            return f"At the current growth, the disk is {conf['percent']} % full in about {days} days. {db} {help_}"
+            return f"The disk will be {conf['percent']} % full in about {days} days. {db} {help_}"
         if kind == "space_full":
             return f"The disk is {100 * (size.disk_total - size.disk_free) / size.disk_total:.0f} % full: the warning you set is reached ({conf['percent']} %). {db} {help_}"
         return f"The disk is almost full: {(size.disk_free or 0) / 1e9:.1f} GB left. {db} {help_}"

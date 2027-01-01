@@ -3,6 +3,7 @@
 Every expected value comes from a docstring, a comment, the README or a refusal text, or from plain arithmetic on the formula the
 docstring describes. No Home Assistant state is touched, so these run anywhere in the order and take well under a second.
 """
+import math
 from harness import *
 
 U = 1_000_000  # one MB, so the space sums stay readable
@@ -269,10 +270,20 @@ async def s_alert_status(C):
         (Z(0, 0, 100 * G, 4 * G, measured=False), sp(), G, "disk", None, "the database silent, the disk 96 % full"),
         (Z(0, 0, None, None, measured=False), sp(), G, "unknown", None, "the database silent, the disk unseen"),
     ):
-        got = S.status(size, space, growth)
+        got = S.status(size, space, [(growth, math.inf)])
         C.ck(got["level"] == level and got["days"] == days, f"{what}: {got}, want {level} {days}")
-    got = S.status(Z(10 * G, 0, 100 * G, 26 * G), sp(), G)
+    got = S.status(Z(10 * G, 0, 100 * G, 26 * G), sp(), [(G, math.inf)])
     C.ck(got["level"] == "soon" and got["days"] == 6.0, f"74 % full, a GB a day: soon in 6 days, got {got}")
+    # 10 GB to go. What reaches its keep time stops adding
+    for growing, days, what in (
+        ([(G, 9)], None, "a GB a day for 9 days never gets there"),
+        ([(G, 10)], 10.0, "a GB a day for 10 days just gets there"),
+        ([(G, 5), (G / 10, math.inf)], 50.0, "5.5 GB in 5 days, then a tenth a day: 45 days more"),
+        ([(G / 10, math.inf), (G, 5)], 50.0, "the same, the other way around"),
+        ([(G, 5), (G, 2), (G, 0), (G, -30)], None, "7 GB, and nothing from what is at its keep time already"),
+        ([(0, math.inf)], None, "nothing grows"), ([], None, "nothing is known"),
+    ):
+        got = S.status(Z(10 * G, 0, 100 * G, 30 * G), sp(), growing); C.ck(got["level"] == ("soon" if days and days < 14 else "ok") and got["days"] == days, f"{what}: {got}, want {days}")
 
 
 async def s_d19_gone(C):

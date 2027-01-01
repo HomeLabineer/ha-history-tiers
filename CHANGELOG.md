@@ -3,6 +3,16 @@
 Version numbers: `0.x` while History Tiers is in beta. The middle number goes up for a release with
 new features, the last one for fixes only.
 
+## 0.3.0 (2027-01-01)
+
+Checked on Home Assistant 2026.12 and 2027.1 (beta).
+
+- **Database and disk on the Simple screen:** the size now, the growth, the size in five years and how full
+  the disk is. What takes the space, and the alerts, stay in Advanced.
+- **A better disk forecast.** It counts your keep times in: the database levels off once they're reached.
+  Before, it took today's growth as going on forever, and could say months where it's years. The sensor and
+  the alerts use it too. The sensor is unknown when the warning isn't expected at all.
+
 ## 0.2.0 (2027-01-01)
 
 Checked on Home Assistant 2026.12 and 2027.1 (beta).

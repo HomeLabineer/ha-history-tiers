@@ -45,8 +45,9 @@ History Tiers uses parts of the recorder that can change with any release. So it
 ## Disk space
 
 - History is never deleted to save space. You get a warning, and decide what to keep shorter.
-- **When:** two weeks ahead at the current growth, when the disk is as full as you chose (80 % unless you change it), and above 95 % whatever you chose.
+- **When:** two weeks ahead, when the disk is as full as you chose (80 % unless you change it), and above 95 % whatever you chose.
 - **How:** as a notice under Repairs, as a message to a notify service if you pick one, and as `binary_sensor.history_tiers_space_problem` and a sensor with the days left, for your own automations.
+- **The forecast counts your keep times in.** What reaches its keep time loses as much as it gains from then on, so the database levels off.
 - **Deleting rows doesn't shrink the database file.** It makes room inside it, which new history uses first. To give the room back to the disk, run the action `recorder.purge` with 36500 days to keep and *Repack* on. That needs room for a second copy of the database.
 - **A database on another machine:** its disk can't be seen from here, so there's no disk warning.
 
