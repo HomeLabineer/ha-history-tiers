@@ -7,7 +7,7 @@ STORE_VERSION = 1
 WRITING = f"{DOMAIN}_writing"  # one lock for every manager: a write the old one started lands before the next one reads
 TESTED = ("2026.12", "2027.1")  # Home Assistant versions all checks in tests/ passed on when this was released: the recorder code used is private
 TESTED_UNTIL = "2027-03-01"  # ...good until this day. After it only the project's list (TESTED_URL) counts: a dead man's switch
-RELEASE_LINE = "0.2"  # each release line has its own list, so a fix in a later release never vouches for an older one
+RELEASE_LINE = "0.3"  # each release line has its own list, so a fix in a later release never vouches for an older one
 TESTED_URL = f"https://raw.githubusercontent.com/HomeLabineer/ha-history-tiers/main/tested/{RELEASE_LINE}.json"
 
 # How specific a member is. The most specific match decides; on a tie the longest keep time wins.

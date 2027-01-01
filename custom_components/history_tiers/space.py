@@ -3,11 +3,14 @@ No Home Assistant or database access here."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+from itertools import accumulate
+from math import inf
 from typing import Any
 
 GB = 1_000_000_000
-WARN_DAYS = 14  # "soon" when the line is less than this many days away at the current growth
+WARN_DAYS = 14  # "soon" when the line is less than this many days away
 ALMOST_FULL = 95  # the disk this full is told as the most urgent, whatever line was chosen
 
 
@@ -40,17 +43,26 @@ def repack_room(size: Size, engine: str | None) -> bool:
     return size.disk_free is not None and size.disk_free > repack_need(size, engine)
 
 
+def reach(room: float, growing: Iterable[tuple[float, float]]) -> float | None:
+    """Days until this much more history is written; None when the growth ends before that. growing: bytes a day, and for how many days
+    that goes on. Something that reaches its keep time loses as much as it gains from then on."""
+    last_first, at = sorted(((days, rate) for rate, days in growing if rate > 0 and days > 0), reverse=True), 0.0
+    rates = list(accumulate(rate for _days, rate in last_first))  # of this one and all that go on longer
+    for (days, _rate), rate in zip(reversed(last_first), reversed(rates), strict=True):
+        if days == inf or room <= rate * (days - at):
+            return at + room / rate
+        room, at = room - rate * (days - at), days
+    return None
 
 
-def status(size: Size, space: dict[str, Any], growth: float) -> dict[str, Any]:
+def status(size: Size, space: dict[str, Any], growing: Iterable[tuple[float, float]]) -> dict[str, Any]:
     """Level: ok, soon (the line is less than WARN_DAYS away), full (the disk is as full as the line), disk (the disk is almost full,
-    whatever the line), unknown (the disk can't be seen: the database is on another machine). days: until the line at the current growth."""
+    whatever the line), unknown (the disk can't be seen: the database is on another machine). days: until the line, keep times counted in; None when it isn't reached."""
     if not size.seen:
         return {"level": "unknown", "days": None}
-    used, line, days = size.disk_total - size.disk_free, int(size.disk_total * space["percent"] / 100), None
+    used, line = size.disk_total - size.disk_free, int(size.disk_total * space["percent"] / 100)
     reached = used >= line
-    if not reached and growth > 0:
-        days = (line - used) / growth
+    days = None if reached else reach(line - used, growing)
     level = "full" if reached else "soon" if days is not None and days < WARN_DAYS else "ok"
     if size.disk_total and size.disk_free < size.disk_total * (100 - ALMOST_FULL) / 100:
         level = "disk"
